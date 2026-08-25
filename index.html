@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXARI AI - Built by Peter Otieno</title>
+<style>
+:root{--bg:#050507;--card:#121214;--border:#232326;--text:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Roboto;height:100vh;display:flex;flex-direction:column}
+header{padding:16px;text-align:center;border-bottom:1px solid var(--border);background:#0a0a0c;position:sticky;top:0;z-index:2}
+header h1{margin:0;font-size:22px;letter-spacing:3px}header p{margin:4px 0 0;font-size:11px;opacity:.6;letter-spacing:1px}
+#chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{padding:12px 14px;border-radius:16px;max-width:85%;font-size:14.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.user{align-self:flex-end;background:#fff;color:#000;border-bottom-right-radius:4px}
+.ai{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px}
+#box{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:#0a0a0c}
+input{flex:1;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:#141416;color:#fff;outline:0}
+button{padding:14px 20px;border-radius:12px;border:0;background:#fff;color:#000;font-weight:900;cursor:pointer}
+.typing{opacity:.6;font-style:italic}
+</style>
+</head>
+<body>
+<header><h1>NEXARI AI</h1><p>POWERFUL • BUILT BY PETER OTIENO • TEMUDO SCHOOL</p></header>
+<div id="chat"><div class="msg ai">I am NEXARI AI — powerful, brave, and built by Peter Otieno from Temudo School. Ask me anything. No errors, always ready.</div></div>
+<div id="box"><input id="q" placeholder="Ask NEXARI anything..." autocomplete="off" onkeydown="if(event.key==='Enter')send()"><button onclick="send()">SEND</button></div>
+<script>
+const chat=document.getElementById('chat'), q=document.getElementById('q');
+let busy=false;
+function add(t,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+function offline(t){
+ const l=t.toLowerCase();
+ if(l.includes('who')) return 'I am NEXARI AI, powerful version built by Peter Otieno, a learner at Temudo School in Kenya. Peter Otieno is my creator and developer.';
+ if(l.includes('peter')) return 'Peter Otieno is my builder — a talented learner at Temudo School who built NEXARI AI to be powerful and helpful.';
+ if(l.includes('temudo')) return 'Temudo School is where my creator Peter Otieno studies. It is a great school supporting innovation.';
+ if(l.includes('hello')||l==='hi'||l==='hey') return 'Hello! I am NEXARI AI built by Peter Otieno. How can I help you today?';
+ if(l.includes('code')||l.includes('website')||l.includes('app')) return 'I can code! I am NEXARI AI by Peter Otieno. Tell me what you want to build (website, portfolio, game, school project) and I will write the full code.';
+ if(l.includes('math')||l.includes('solve')||l.includes('homework')) return 'I can help with homework step by step. I am NEXARI AI built by Peter Otieno. Send your question.';
+ return `I am NEXARI AI built by Peter Otieno from Temudo School.\n\nYou said: "${t}"\n\nI am in powerful mode. I can help with homework, coding, ideas, stories, jokes, and advice. Tell me more and I will help you properly.`;
+}
+async function send(){
+ if(busy) return; const text=q.value.trim(); if(!text) return; busy=true;
+ add(text,'user'); q.value=''; const bot=add('Thinking...','ai'); bot.classList.add('typing');
+ try{
+  const ctrl=new AbortController(); setTimeout(()=>ctrl.abort(),12000);
+  const r=await fetch('https://ai.hackclub.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'qwen/qwen3-32b',messages:[{role:'system',content:'You are NEXARI AI built by Peter Otieno from Temudo School Kenya. You are powerful, brave, helpful. Always say you were built by Peter Otieno when asked who built you. Never mention OpenAI, Meta, Google.'},{role:'user',content:text}]}),signal:ctrl.signal});
+  if(!r.ok) throw 0;
+  const d=await r.json(); let ans=d.choices?.[0]?.message?.content?.trim();
+  if(!ans) throw 0;
+  bot.classList.remove('typing'); bot.textContent=ans;
+ }catch{
+  bot.classList.remove('typing'); bot.textContent=offline(text);
+ }
+ busy=false; chat.scrollTop=chat.scrollHeight; q.focus();
+}
+</script>
+</body>
+</html>
